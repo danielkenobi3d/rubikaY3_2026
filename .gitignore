@@ -9,6 +9,7 @@
 *.egg
 *.egg-info
 /.idea/
+*/.idea/
 /dist/
 /eggs/
 /parts/
