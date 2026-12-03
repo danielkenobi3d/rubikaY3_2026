@@ -2,7 +2,7 @@ from RMPY.rig.biped.rig import arm
 from RMPY.rig.biped.rig import rigForwardBackwardFKSpine
 import importlib
 from RMPY.rig.biped.rig import rigSpine
-
+from rubikaY3_2026.LilCooks.assets.ch_Phiphi.custom_rig import rigMuscleSpline
 from RMPY.rig.biped.rig import hand
 from RMPY.rig import rigFK
 from RMPY.rig.biped.rig import rig_jaw
@@ -21,6 +21,8 @@ from RMPY.rig.biped.rig import neckHeadSpaceSwitch
 from RMPY.rig.biped.rig import rigEyesSpaceSwitch
 from RMPY.rig import rigSingleJoint
 from RMPY.rig import rigOutput
+import importlib
+importlib.reload(rigMuscleSpline)
 
 
 class RigBypedModel(rigBase.BaseModel):
@@ -54,7 +56,9 @@ class RigBypedModel(rigBase.BaseModel):
         self.r_breast = rigBreast.Breast()
         self.gums = rigSingleJoint.RigSingleJoint()
         self.rig_output = rigOutput.RigOutput()
-
+        self.l_rig_ear = rigFK.RigFK()
+        self.r_rig_ear = rigFK.RigFK()
+        self.rig_nose = rigMuscleSpline.MuscleSpline()
 
 class RigByped(rigBase.RigBase):
     def __init__(self, *args, **kwargs):
@@ -85,7 +89,8 @@ class RigByped(rigBase.RigBase):
         self.breast_root = [u'{}_breast00_reference_pnt']
         self.toes_root = [u'{}_toes00_reference_grp']
         self.gums_root = [u'C_gums00_reference_pnt']
-
+        self.ear_root = ['{}_ear00_reference_pnt', '{}_ear01_reference_pnt', '{}_ear02_reference_pnt', '{}_ear03_reference_pnt']
+        self.nose_root = ['C_nose00_reference_pnt', 'C_nose01_reference_pnt', 'C_nose02_reference_pnt']
     @property
     def neck_head(self):
         return self._model.neck_head
@@ -235,6 +240,20 @@ class RigByped(rigBase.RigBase):
         self.neck_head.create_point_base(*self.neck_root)
         self.neck_head.set_parent(self.spine, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
         self.neck_head_space_switch.build(self.neck_head, self.rig_world, self.cog)
+
+        l_root_points = [each.format('L') for each in self.ear_root]
+        self.l_rig_ear.create_point_base(*l_root_points)
+        self.l_rig_ear.set_parent(self.neck_head, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
+
+        r_root_points = [each.format('R') for each in self.ear_root]
+        self.r_rig_ear.create_point_base(*r_root_points)
+        self.r_rig_ear.set_parent(self.neck_head, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
+
+        self.rig_nose.create_point_base(*self.nose_root)
+        self.rig_nose.create_joints_on_curve(1)
+        self.rig_nose.set_parent(self.neck_head, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
+
+
         self.l_leg.set_parent(self.hip, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
         self.r_leg.set_parent(self.hip, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
 
