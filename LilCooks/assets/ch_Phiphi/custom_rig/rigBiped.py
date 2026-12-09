@@ -59,7 +59,7 @@ class RigBypedModel(rigBase.BaseModel):
         self.l_rig_ear = rigFK.RigFK()
         self.r_rig_ear = rigFK.RigFK()
         self.rig_nose = rigMuscleSpline.MuscleSpline()
-        self.c_rig_hat = rigFK.RigFK()
+        self.rig_hat = rigFK.RigFK()
 
 class RigByped(rigBase.RigBase):
     def __init__(self, *args, **kwargs):
@@ -93,7 +93,7 @@ class RigByped(rigBase.RigBase):
         self.ear_root = ['{}_ear00_reference_pnt', '{}_ear01_reference_pnt', '{}_ear02_reference_pnt', '{}_ear03_reference_pnt']
         self.nose_root = ['C_nose00_reference_pnt', 'C_nose01_reference_pnt', 'C_nose02_reference_pnt']
         self.hat_root = ['{}C_hat00_reference_pnt', '{}C_hat01_reference_pnt', '{}C_hat02_reference_pnt',
-                         '{}C_hat03_reference_pnt', '{}C_hat04_reference_pnt']
+                         '{}C_hat03_reference_pnt']
     @property
     def neck_head(self):
         return self._model.neck_head
@@ -252,8 +252,8 @@ class RigByped(rigBase.RigBase):
         self.r_rig_ear.create_point_base(*r_root_points)
         self.r_rig_ear.set_parent(self.neck_head, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
 
-        self.c_rig_hat.create_point_base(*self.hat_root)
-        self.c_rig_hat.set_parent(self.neck_head, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
+        self.rig_hat.create_point_base(*self.hat_root)
+        self.rig_hat.set_parent(self.neck_head, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
 
         self.rig_nose.create_point_base(*self.nose_root)
         self.rig_nose.create_joints_on_curve(1)
