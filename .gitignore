@@ -21,7 +21,7 @@
 # Installer logs
 pip-log.txt
 
-# Unit test / coverage reports
+# Unit custom rig / coverage reports
 .coverage
 .tox
 
