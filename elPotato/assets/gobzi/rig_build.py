@@ -16,3 +16,7 @@ def custom_rig():
             False,
             'geoName',
             .05)
+
+if __name__ == "__main__":
+    facial_rig.create_ref_points()
+
