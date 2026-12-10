@@ -12,7 +12,7 @@ def build_biped_rig():
 
 def custom_rig():
     facial_rig.build_face_setup( 10,
-            '/',
+            'Z:/__03-CLASSE_ANIM_Y3/_proj_26/CHAUD/_PROJECT/assets/chara/gobzi/textures/v01',
             False,
             'geoName',
             .05)
