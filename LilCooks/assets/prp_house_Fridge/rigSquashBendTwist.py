@@ -20,6 +20,7 @@ class RigSquashBendTwist(rigBase.RigBase):
         self.distance_between
     def create_point_base(self, *args, **kwargs):
         super(RigSquashBendTwist, self).create_point_base(*args, **kwargs)
+        point_base, point_tip = pm.ls(args)
         self._model.geometry = kwargs.pop('geometry', [])
         self._model.bend = self.create.nonLinearCreator.NonLinear(name_convention=self.name_convention)
         self.bend.geo_base(self.geometry, type='bend')
@@ -28,13 +29,17 @@ class RigSquashBendTwist(rigBase.RigBase):
         self._model.squash = self.create.nonLinearCreator.NonLinear(name_convention=self.name_convention)
         self.squash.geo_base(self.geometry, type='squash')
         self.twist.node.lowBound.set(0)
+
         self.squash.node.lowBound.set(0)
         self.squash.node.highBound.set(1.3)
         self.root = pm.group(empty=True)
         self.name_convention.rename_name_in_format(self.root, name='root')
-        pm.matchTransform(self.twist.handle, args[0])
-        pm.matchTransform(self.bend.handle, args[0])
-        pm.matchTransform(self.squash.handle, args[0])
+        pm.matchTransform(self.twist.handle, args[0], scale=False)
+        pm.matchTransform(self.bend.handle, args[0], scale=False)
+        pm.matchTransform(self.squash.handle, args[0], scale=False)
+        self.twist.handle.scaleY.set(self.twist.handle.scaleY.get() * 2)
+        self.bend.handle.scaleY.set(self.bend.handle.scaleY.get() * 2)
+        self.squash.handle.scaleY.set(self.squash.handle.scaleY.get() * 2)
         reset_controls, control = self.create.controls.point_base(args[1], type='circular')
         self.create.connect.times_factor(control.rotateX,  self.twist.node.endAngle, -1)
         self.create.connect.with_limits(control.translateX, self.squash.node.factor, [[-0.6, -1],[0,0],[1, .7]])
