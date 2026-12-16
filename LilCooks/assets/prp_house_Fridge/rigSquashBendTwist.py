@@ -28,15 +28,17 @@ class RigSquashBendTwist(rigBase.RigBase):
         self.twist.geo_base(self.geometry, type='twist')
         self._model.squash = self.create.nonLinearCreator.NonLinear(name_convention=self.name_convention)
         self.squash.geo_base(self.geometry, type='squash')
+
         self.twist.node.lowBound.set(0)
 
         self.squash.node.lowBound.set(0)
         self.squash.node.highBound.set(1.3)
         self.root = pm.group(empty=True)
         self.name_convention.rename_name_in_format(self.root, name='root')
-        pm.matchTransform(self.twist.handle, args[0], scale=False)
-        pm.matchTransform(self.bend.handle, args[0], scale=False)
-        pm.matchTransform(self.squash.handle, args[0], scale=False)
+        pm.matchTransform(self.twist.handle, args[0], position=True, rotation=True ,scale=False)
+        pm.matchTransform(self.bend.handle, args[0], position=True, rotation=True ,scale=False)
+        pm.matchTransform(self.squash.handle, args[0], position=True, rotation=True ,scale=False)
+
         self.twist.handle.scaleY.set(self.twist.handle.scaleY.get() * 2)
         self.bend.handle.scaleY.set(self.bend.handle.scaleY.get() * 2)
         self.squash.handle.scaleY.set(self.squash.handle.scaleY.get() * 2)

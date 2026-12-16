@@ -10,6 +10,9 @@ class AttachToGeoModel(rigBase.BaseModel):
 
 
 class AttachToGeo(rigBase.RigBase):
+    """
+    creates UV pin for the mouth and snapes mouth to head
+    """
     def __init__(self, *args, **kwargs):
         kwargs['model'] = kwargs.pop('model', AttachToGeoModel())
         super(AttachToGeo, self).__init__(*args, **kwargs)
@@ -35,4 +38,4 @@ class AttachToGeo(rigBase.RigBase):
 
 if __name__ == '__main__':
     my_rig = AttachToGeo()
-    my_rig.create_point_base(*pm.ls('C_mouth00_reference_pnt'), geometry='C_head00_msh')
+    my_rig.create_point_base(*pm.ls('C_mouth00_reference_pnt'), geometry='C_Head')

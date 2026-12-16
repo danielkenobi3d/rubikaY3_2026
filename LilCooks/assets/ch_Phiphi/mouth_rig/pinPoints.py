@@ -25,10 +25,15 @@ class PinPoints(rigBase.RigBase):
         self.geometry = pm.ls(kwargs.pop('geometry', None))
         if self.geometry:
             for each_point in points:
-                reset_control, control = self.create.controls.point_base(each_point, size=.1)
+
+                reset_control, control = self.create.controls.point_base(each_point, size=.2)
                 self.controls.append(control)
                 self.reset_controls.append(reset_control)
-
+                direct_reset_control, direct_control = self.create.controls.point_base(each_point, size=.1,
+                                                                                       name='directControl')
+                self.controls.append(direct_control)
+                self.reset_controls.append(direct_reset_control)
+                pm.parent(direct_reset_control, self.rig_system.controls)
                 pm.parent(reset_control, self.rig_system.controls) # this is the rig hierarchy
                 if self.uv_pins_driving_outputs:
                     uv_pins_attach_controls = rigUVPin.RigUVPin(rig_system= self.uv_pins_driving_outputs[0].rig_system)
@@ -49,11 +54,13 @@ class PinPoints(rigBase.RigBase):
                 reset_joint, joint = self.create.joint.point_base(points)
                 pm.parent(reset_joint, self.rig_system.joints)
                 self.reset_joints.append(reset_joint)
-                self.joints.append(joint)
-                self.create.constraint.matrix_node_base(uv_pins_driving_outputs.tip, reset_joint)
+                self.joints.append(joint[0])
+
+                self.create.constraint.matrix_node_base(uv_pins_driving_outputs.tip, direct_reset_control)
+                self.create.constraint.matrix_node_base(direct_control, joint[0])
 
 
 if __name__ == '__main__':
     list_of_points = pm.ls('C_mouth00_reference_pnt')
     attach_points = PinPoints()
-    attach_points.create_point_base(*list_of_points, geometry='C_head00_msh')
+    attach_points.create_point_base(*list_of_points, geometry='C_Head')

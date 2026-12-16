@@ -35,4 +35,4 @@ class AttachToGeo(rigBase.RigBase):
 
 if __name__ == '__main__':
     my_rig = AttachToGeo()
-    my_rig.create_point_base(*pm.ls('L_shoulder00_reference_pnt'), geometry='C_head00_body_msh')
+    my_rig.create_point_base(*pm.ls('C_mouth00_reference_pnt'), geometry='C_Head')
