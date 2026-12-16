@@ -11,7 +11,7 @@ def build_biped_rig():
     my_rig = rigSquashBendTwist.RigSquashBendTwist()
     my_rig.create_point_base('C_bodySquash00_reference_pnt', 'C_bodySquash01_reference_pnt',
                              geometry=['PM3D_Cube3D1', 'PM3D_Sphere3D1_1'])
-    pm.parent('geo', 'rig')
+    pm.parent('GRP_mesh', 'rig')
     pm.parent('environment', 'rig')
 
 def custom_rig():
@@ -20,6 +20,8 @@ def custom_rig():
             False,
             'geoName',
             .05)
+
+    pm.parent('GRP_face_geo', 'rig')
 
 if __name__ == "__main__":
     facial_rig.create_ref_points()
