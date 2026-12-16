@@ -2,15 +2,15 @@ from RMPY.rig.biped.rig import arm
 from RMPY.rig.biped.rig import hand
 from RMPY.rig import rigFK
 from RMPY.rig import rigWorld
-from RMPY.rig.biped.rig import neckHead
 from RMPY.rig.biped.rig import rigIKFKLegFeet
 from RMPY.rig import rigBase
 from RMPY.rig import rigProp
 from RMPY.rig.biped.rig import armSpaceSwitch
 from RMPY.rig.biped.rig import legSpaceSwitch
 from RMPY.rig.biped.rig import handSpaceSwitch
-from RMPY.rig.biped.rig import neckHeadSpaceSwitch
 from RMPY.rig import rigOutput
+from RMPY.rig import rigSquashBendTwist
+from rubikaY3_2026.elPotato.assets.gobzi.custom_rig import attachToGeo
 
 
 class RigBypedModel(rigBase.BaseModel):
@@ -22,7 +22,7 @@ class RigBypedModel(rigBase.BaseModel):
         self.r_leg = rigIKFKLegFeet.RigIKKFLegFeet()
         self.l_hand = hand.Hand()
         self.r_hand = hand.Hand()
-        self.neck_head = neckHead.NeckHead()
+        self.head = rigFK.RigFK()
         self.hip = rigFK.RigFK()
         self.cog = rigProp.RigProp()
         self.rig_world = rigWorld.RigWorld()
@@ -32,8 +32,12 @@ class RigBypedModel(rigBase.BaseModel):
         self.r_leg_space_switch = legSpaceSwitch.LegSpaceSwitch()
         self.l_hand_space_switch = handSpaceSwitch.HandSpaceSwitch()
         self.r_hand_space_switch = handSpaceSwitch.HandSpaceSwitch()
-        self.neck_head_space_switch = neckHeadSpaceSwitch.NeckHeadSpaceSwitch()
+        self.squash_head = rigSquashBendTwist.RigSquashBendTwist()
         self.rig_output = rigOutput.RigOutput()
+        self.l_horn = rigFK.RigFK()
+        self.r_horn = rigFK.RigFK()
+        self.l_horn_attach = attachToGeo.AttachToGeo()
+        self.r_horn_attach = attachToGeo.AttachToGeo()
 
 
 class RigByped(rigBase.RigBase):
@@ -52,7 +56,11 @@ class RigByped(rigBase.RigBase):
 
         self.hand_root = [u'{}_palm01_reference_pnt']
         self.hip_root = [u'C_Hip00_reference_pnt', u'C_Hip01_reference_pnt']
-        self.neck_root = [u'C_head00_reference_pnt', u'C_headTip00_reference_pnt']
+        self.head_root = [u'C_head00_reference_pnt', u'C_headTip00_reference_pnt']
+        self.l_horn_root = ['L_horn00_reference_pnt', 'L_horn01_reference_pnt', 'L_horn02_reference_pnt', 'L_horn03_reference_pnt']
+        self.r_horn_root = ['R_horn00_reference_pnt', 'R_horn01_reference_pnt', 'R_horn02_reference_pnt', 'R_horn03_reference_pnt', 'R_horn04_reference_pnt', 'R_horn05_reference_pnt']
+        ['R_horn00_reference_pnt', 'R_horn01_reference_pnt', 'R_horn02_reference_pnt', 'R_horn03_reference_pnt',
+         'R_horn04_reference_pnt', 'R_horn05_reference_pnt']
 
     @property
     def neck_head(self):
@@ -158,9 +166,27 @@ class RigByped(rigBase.RigBase):
         self.r_leg_space_switch.build(self.r_leg, self.rig_world)
         self.r_leg.set_parent(self.hip, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
 
-        self.neck_head.create_point_base(*self.neck_root)
-        self.neck_head.set_parent(self.cog, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
-        self.neck_head_space_switch.build(self.neck_head, self.rig_world, self.cog)
+        self.head.create_point_base(*self.head_root)
+        self.head.set_parent(self.cog, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
+
+        self.squash_head.create_point_base(*self.head_root, geometry=['PM3D_Sphere3D1_1', 'PM3D_Cube3D1'])
+        self.squash_head.set_parent(self.head)
+        self.l_horn.create_point_base(*self.l_horn_root)
+        self.l_horn.set_parent(self.head,create_hierarchy_joints=True, output_joint_rig=self.rig_output)
+        self.r_horn.create_point_base(*self.r_horn_root)
+        self.r_horn.set_parent(self.head, create_hierarchy_joints=True, output_joint_rig=self.rig_output)
+        self.l_horn_attach.create_point_base(self.l_horn_root[0], geometry= 'PM3D_Sphere3D1_1' )
+        self.r_horn_attach.create_point_base(self.r_horn_root[0], geometry= 'PM3D_Sphere3D1_1' )
+        l_offset_horn = self.l_horn.create.group.point_base(self.l_horn.controls[0], name='offset')
+        r_offset_horn = self.r_horn.create.group.point_base(self.r_horn.controls[0], name='offset')
+        self.l_horn_attach.create.constraint.matrix_node_base(self.l_horn_attach.tip, l_offset_horn, mo=True)
+        self.r_horn_attach.create.constraint.matrix_node_base(self.r_horn_attach.tip, r_offset_horn, mo=True)
+
+
+
+
+
+
 
 
 if __name__ == '__main__':
